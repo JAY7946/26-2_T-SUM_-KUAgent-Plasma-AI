@@ -2,8 +2,39 @@ import time
 from pathlib import Path
 
 import pandas as pd
+import altair as alt
 import streamlit as st
 from model import FILES, MODELS, make_session, fetch_original, predict_sample
+
+MODEL_COLORS = {
+    "Reference": "#2563eb",
+    "Ridge": "#d97706",
+    "Random Forest": "#16a34a",
+    "Lasso": "#dc2626",
+    "Mean Baseline": "#64748b",
+}
+MODEL_ORDER = ["Reference", "Ridge", "Random Forest", "Lasso", "Mean Baseline"]
+
+
+def model_color():
+    return alt.Color(
+        "Model:N",
+        scale=alt.Scale(domain=MODEL_ORDER, range=[MODEL_COLORS[n] for n in MODEL_ORDER]),
+        legend=alt.Legend(title="Model", orient="top", columns=3),
+    )
+
+
+def model_line(data, x_field, y_field, x_title, y_title, zero=True, height=320):
+    """Consistent model colors, markers, zoomed temperature axis and precise tooltips."""
+    chart = alt.Chart(data).mark_line(point=alt.OverlayMarkDef(size=46), strokeWidth=2.5).encode(
+        x=alt.X(f"{x_field}:Q", title=x_title, axis=alt.Axis(tickMinStep=1 if x_field == "Sample" else 0.5)),
+        y=alt.Y(f"{y_field}:Q", title=y_title, scale=alt.Scale(zero=zero)),
+        color=model_color(),
+        strokeDash=alt.StrokeDash("Model:N", scale=alt.Scale(domain=MODEL_ORDER, range=[[7, 4], [1, 0], [1, 0], [1, 0], [3, 3]]), legend=None),
+        tooltip=[alt.Tooltip(f"{x_field}:Q", title=x_title), alt.Tooltip("Model:N"), alt.Tooltip(f"{y_field}:Q", title=y_title, format=".3f")],
+    ).properties(height=height)
+    return chart
+
 
 ROOT = Path(__file__).resolve().parent
 st.set_page_config(page_title="KUAgent Plasma AI", page_icon="🔬", layout="wide")
@@ -55,7 +86,7 @@ elif page == "AI 성능 분석":
     st.dataframe(data, hide_index=True, use_container_width=True)
     st.subheader("산소 농도별 MAE")
     sub = oxygen[oxygen.Target == target]
-    st.line_chart(sub.pivot(index="O2 (%)", columns="Model", values="MAE (K)"))
+    st.altair_chart(model_line(sub.rename(columns={"O2 (%)": "Oxygen", "MAE (K)": "Error"}), "Oxygen", "Error", "O2 concentration (%)", "MAE (K)"), use_container_width=True)
     st.dataframe(sub, hide_index=True, use_container_width=True)
     st.subheader("동일 명목 공정 조건 비교")
     cond = matched[(matched.Target == target) & matched.Condition.isin(["Matched Normal", "O2 0.0%"])]
@@ -108,6 +139,7 @@ else:
     gas = b.selectbox("산소 농도 (%)", sorted(o2[56].unique()), disabled=dataset=="Normal Test")
     target = c.selectbox("예측 대상", ["Tvib", "Trot"])
     interval = d.select_slider("재생 간격 (초)", options=[0.5, 1.0, 1.5, 2.0], value=1.0)
+    zoom_temp = st.checkbox("온도 그래프 Y축 자동 확대 (0 K 제외)", value=True, key="zoom_temp")
     selected = test if dataset == "Normal Test" else o2[o2[56] == gas]
     selected = selected.head(30).reset_index(drop=True)
     if selected.empty:
@@ -153,11 +185,40 @@ else:
         cols[0].metric("Reference (K)", f"{rows['Reference (K)'].iloc[0]:.2f}")
         for col, (_, row) in zip(cols[1:], rows.iterrows()):
             col.metric(row.Model, f"{row['Prediction (K)']:.2f} K", f"오차 {row['Absolute Error (K)']:.2f} K", delta_color="off")
-        st.subheader("온도 추정 추이 (K)")
-        st.line_chart(pd.DataFrame(state["history"]).set_index("Sample"))
-        st.subheader("현재 OES 스펙트럼")
-        x = selected.iloc[state["cursor"]-1, :51].to_numpy()
-        st.line_chart(pd.DataFrame({"채널": range(1,52), "정규화 강도": x}).set_index("채널"))
+        st.subheader("모델별 온도 예측 추이 (K)")
+        history = pd.DataFrame(state["history"])
+        series = history.melt(id_vars="Sample", var_name="Model", value_name="Temperature")
+        st.altair_chart(model_line(series, "Sample", "Temperature", "Sample sequence", "Temperature (K)", zero=not zoom_temp, height=360), use_container_width=True)
+        st.caption("파란 점선은 기준값(Reference)입니다. 자동 확대 시 Y축은 0 K부터 시작하지 않습니다. 비교할 때 축의 범위를 함께 확인하세요.")
+
+        st.subheader("모델별 절대 오차 추이 (K)")
+        errors = history[["Sample", *MODELS]].copy()
+        for name in MODELS:
+            errors[name] = (errors[name] - history["Reference"]).abs()
+        error_series = errors.melt(id_vars="Sample", var_name="Model", value_name="Error")
+        st.altair_chart(model_line(error_series, "Sample", "Error", "Sample sequence", "Absolute error (K)", height=270), use_container_width=True)
+
+        left, right = st.columns([3, 2])
+        with left:
+            st.subheader("현재 OES 스펙트럼")
+            x = selected.iloc[state["cursor"]-1, :51].to_numpy()
+            spectrum = pd.DataFrame({"Channel": range(1,52), "Intensity": x})
+            st.altair_chart(alt.Chart(spectrum).mark_line(color="#2563eb", strokeWidth=2.5).encode(
+                x=alt.X("Channel:Q", title="Spectral channel"),
+                y=alt.Y("Intensity:Q", title="Normalized intensity", scale=alt.Scale(zero=True)),
+                tooltip=["Channel:Q", alt.Tooltip("Intensity:Q", format=".4f")],
+            ).properties(height=280), use_container_width=True)
+        with right:
+            st.subheader("현재 샘플 오차 (K)")
+            bar_data = rows[["Model", "Absolute Error (K)"]].rename(columns={"Absolute Error (K)": "Error"})
+            bar = alt.Chart(bar_data).mark_bar(size=28).encode(
+                x=alt.X("Error:Q", title="Absolute error (K)", scale=alt.Scale(zero=True)),
+                y=alt.Y("Model:N", title=None, sort=list(MODELS)),
+                color=model_color(),
+                tooltip=["Model:N", alt.Tooltip("Error:Q", format=".3f")],
+            )
+            labels = bar.mark_text(align="left", dx=4, color="#64748b").encode(text=alt.Text("Error:Q", format=".2f"), color=alt.value("#64748b"))
+            st.altair_chart((bar + labels).properties(height=230), use_container_width=True)
         st.dataframe(rows.round(3), hide_index=True, use_container_width=True)
         st.caption("가로축은 저장된 샘플 순번이며 실제 시간 측정 기록이 아닙니다. 지연 시간은 모델 호출만 포함합니다.")
     display_monitor()
