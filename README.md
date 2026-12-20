@@ -1,3 +1,6 @@
+Using Streamlit: https://26-2-t-sum-kuaent-plasma-ai.streamlit.app/
+Using Gradio: https://two6-2-t-sum-kuagent-plasma-ai.onrender.com/ 
+
 # KUAgent Plasma AI | 2026-2 T-SUM
 
 AI 기반 플라즈마 상태 진단 및 공정환경 변화에 따른 예측 신뢰성 분석.
