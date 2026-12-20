@@ -1,0 +1,4 @@
+Model,Mean Time (ms),Median Time (ms),P95 Time (ms)
+Ridge,1.4126,1.3663,1.7460
+Random Forest,41.6149,36.9998,67.0671
+Lasso,1.2476,1.1804,1.6756

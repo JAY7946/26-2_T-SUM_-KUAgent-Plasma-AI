@@ -1,0 +1,17 @@
+Dataset,Model,Target,MAE (K),RMSE (K),R2
+Normal Test,Mean Baseline,Trot,56.645,74.252,-0.281
+Normal Test,Mean Baseline,Tvib,289.752,341.120,-0.241
+Normal Test,Ridge,Trot,22.417,32.261,0.758
+Normal Test,Ridge,Tvib,91.697,148.364,0.765
+Normal Test,Random Forest,Trot,19.099,32.581,0.753
+Normal Test,Random Forest,Tvib,69.679,129.126,0.822
+Normal Test,Lasso,Trot,20.374,30.310,0.787
+Normal Test,Lasso,Tvib,86.214,140.487,0.790
+O2 Test,Mean Baseline,Trot,16.353,21.617,-0.872
+O2 Test,Mean Baseline,Tvib,109.953,139.598,-1.019
+O2 Test,Ridge,Trot,10.273,13.594,0.260
+O2 Test,Ridge,Tvib,32.525,39.562,0.838
+O2 Test,Random Forest,Trot,27.687,32.314,-3.183
+O2 Test,Random Forest,Tvib,136.901,198.139,-3.067
+O2 Test,Lasso,Trot,10.294,13.532,0.266
+O2 Test,Lasso,Tvib,33.142,41.737,0.820

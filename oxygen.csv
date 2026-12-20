@@ -1,0 +1,37 @@
+Model,O2 (%),Target,Samples,MAE (K)
+Ridge,0.0,Trot,24,8.184
+Ridge,0.0,Tvib,24,24.465
+Ridge,0.5,Trot,23,7.210
+Ridge,0.5,Tvib,23,28.209
+Ridge,1.0,Trot,23,9.355
+Ridge,1.0,Tvib,23,30.283
+Ridge,1.5,Trot,23,9.762
+Ridge,1.5,Tvib,23,32.146
+Ridge,2.0,Trot,23,11.166
+Ridge,2.0,Tvib,23,33.832
+Ridge,2.5,Trot,18,17.656
+Ridge,2.5,Tvib,18,50.470
+Random Forest,0.0,Trot,24,20.195
+Random Forest,0.0,Tvib,24,309.506
+Random Forest,0.5,Trot,23,17.514
+Random Forest,0.5,Tvib,23,124.420
+Random Forest,1.0,Trot,23,23.878
+Random Forest,1.0,Tvib,23,67.042
+Random Forest,1.5,Trot,23,27.312
+Random Forest,1.5,Tvib,23,42.513
+Random Forest,2.0,Trot,23,41.873
+Random Forest,2.0,Tvib,23,101.611
+Random Forest,2.5,Trot,18,37.891
+Random Forest,2.5,Tvib,18,177.672
+Lasso,0.0,Trot,24,7.909
+Lasso,0.0,Tvib,24,27.924
+Lasso,0.5,Trot,23,8.245
+Lasso,0.5,Tvib,23,25.960
+Lasso,1.0,Trot,23,9.707
+Lasso,1.0,Tvib,23,24.482
+Lasso,1.5,Trot,23,9.809
+Lasso,1.5,Tvib,23,33.241
+Lasso,2.0,Trot,23,10.540
+Lasso,2.0,Tvib,23,38.993
+Lasso,2.5,Trot,18,17.150
+Lasso,2.5,Tvib,18,52.740
