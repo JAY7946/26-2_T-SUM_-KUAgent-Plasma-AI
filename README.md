@@ -1,4 +1,4 @@
-Using Streamlit: https://26-2-t-sum-kuaent-plasma-ai.streamlit.app/
+Using Streamlit: https://26-2-t-sum-kuagent-plasma-ai.streamlit.app/
 
 Using Gradio: https://two6-2-t-sum-kuagent-plasma-ai.onrender.com/ 
 
