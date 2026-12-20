@@ -10,7 +10,7 @@ st.set_page_config(page_title="KUAgent Plasma AI", page_icon="🔬", layout="wid
 
 @st.cache_data
 def saved(name):
-    return pd.read_csv(ROOT / "results" / f"{name}.csv")
+    return pd.read_csv(ROOT / f"{name}.csv")
 
 final, oxygen, speed, matched = [saved(n) for n in ("final", "oxygen", "speed", "matched")]
 
